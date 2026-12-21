@@ -1,0 +1,8 @@
+{
+  "name": "GeoTactical-Brazil",
+  "description": "Geopolitical tactical CIC dashboard tracking sovereign entities with 5 indispensable telemetry formats: Multi-Line Time-Series, State Timeline, Stat Cards + Sparks, Sensor Heatmap, and Synoptic Digital Twin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

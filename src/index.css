@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-luxury-bg: #02050a;
+  --color-luxury-surface: #050c17;
+  --color-luxury-gold: #d4af6a;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-luxury-bg);
+    color: #e5e7eb;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 106, 0.25);
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 106, 0.5);
+  }
+
+  .military-grid {
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .luxury-panel {
+    background: linear-gradient(180deg, rgba(7, 16, 30, 0.96) 0%, rgba(3, 8, 16, 0.98) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 3px;
+  }
+
+  .luxury-hairline {
+    border-color: rgba(212, 175, 106, 0.26);
+  }
+}
+
