@@ -47,8 +47,8 @@ export default function App() {
     scopedAssets
   } = useAssetSelection(serverAssets, INITIAL_SCOPE);
 
-  // Página inicial ('brief') carrega primeiro para máxima velocidade e fluidez
-  const [activePage, setActivePage] = useState<ActivePage>('brief');
+  // Página inicial ('map') carrega o Mapa Mundial diretamente; o usuário escolhe depois se acessa Resumo ou Gov & Leis
+  const [activePage, setActivePage] = useState<ActivePage>('map');
   const [focusedCorridorId, setFocusedCorridorId] = useState<string | null>(null);
 
   const handleNavigatePage = useCallback(

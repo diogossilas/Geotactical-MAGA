@@ -81,8 +81,8 @@ export function Header({
       : 'Brasil';
 
   const primaryNav: { id: ActivePage; label: string }[] = [
-    { id: 'brief', label: 'Resumo' },
     { id: 'map', label: 'Mapa Mundial' },
+    { id: 'brief', label: 'Resumo' },
     { id: 'legal', label: 'Gov & Leis' }
   ];
 
@@ -93,8 +93,8 @@ export function Header({
     icon: React.ComponentType<{ size: number; className?: string }>;
     badge?: string;
   }[] = [
-    { id: 'brief', label: 'Resumo BR · EUA', subtitle: 'Panorama executivo e prioridades', icon: LayoutDashboard },
     { id: 'map', label: 'Mapa Mundial', subtitle: 'Hidrovias, ferrovias e oceanos', icon: Globe2, badge: statesBadge },
+    { id: 'brief', label: 'Resumo BR · EUA', subtitle: 'Panorama executivo e prioridades', icon: LayoutDashboard },
     { id: 'legal', label: 'Gov, Leis & Acadêmico', subtitle: 'Projetos oficiais e pesquisa', icon: Scale },
     { id: 'telemetry', label: 'Telemetria (5x)', subtitle: 'Indicadores em séries temporais', icon: Activity },
     { id: 'targets', label: `Ativos (${scopeLabel})`, subtitle: 'Catálogo filtrável de polos', icon: ListFilter, badge: String(scopedAssets.length) },
@@ -119,9 +119,9 @@ export function Header({
         {/* Left: Monogram & Wordmark */}
         <button
           type="button"
-          onClick={() => handleSelectPage('brief')}
+          onClick={() => handleSelectPage('map')}
           className="flex items-center gap-2.5 shrink-0 cursor-pointer group focus:outline-none"
-          aria-label="Ir para o Resumo GeoTactical"
+          aria-label="Ir para o Mapa Mundial GeoTactical"
         >
           <div className="w-8 h-8 rounded-[3px] bg-[#0a1424] border border-[#d4af6a]/55 flex items-center justify-center shadow-[inset_0_1px_0_rgba(212,175,106,0.25)] group-hover:border-[#d4af6a] transition-colors">
             <Compass size={16} className="text-[#d4af6a]" />

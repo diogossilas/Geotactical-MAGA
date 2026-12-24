@@ -74,8 +74,8 @@ export function useTieredAppData(initialScope: CountryScope): UseTieredAppDataRe
   const [readyPages, setReadyPages] = useState<Partial<Record<ActivePage, boolean>>>({});
   const [loadingStage, setLoadingStage] = useState<LoadingStageState | null>({
     active: true,
-    title: 'Carregando informações...',
-    stageLabel: 'Etapa 1/3 · Buscando resumo inicial e indicadores (BR & EUA)',
+    title: 'Carregando mapa e fronteiras...',
+    stageLabel: 'Etapa 1/3 · Preparando mapa mundial, divisas (BR & EUA) e corredores',
     stepCurrent: 1,
     stepTotal: 3,
     percent: 25
@@ -210,9 +210,9 @@ export function useTieredAppData(initialScope: CountryScope): UseTieredAppDataRe
     }
   }, []);
 
-  // Carrega automaticamente a página inicial ('brief') no boot
+  // Carrega automaticamente a página inicial ('map' — Mapa Mundial) no boot
   useEffect(() => {
-    void loadForPageAndScope('brief', initialScope);
+    void loadForPageAndScope('map', initialScope);
   }, [initialScope, loadForPageAndScope]);
 
   return {
