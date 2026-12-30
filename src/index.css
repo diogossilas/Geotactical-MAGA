@@ -9,12 +9,34 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 106, 0.35) #030811;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-luxury-bg);
     color: #e5e7eb;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: rgba(3, 8, 17, 0.85);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 106, 0.28);
+    border-radius: 3px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 106, 0.55);
   }
 
   .tabular-nums {
@@ -23,19 +45,24 @@
 }
 
 @layer utilities {
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 106, 0.38) transparent;
+    overscroll-behavior: contain;
+  }
   .custom-scrollbar::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 5px;
+    height: 5px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+    background: rgba(2, 7, 15, 0.65);
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(212, 175, 106, 0.25);
+    background: rgba(212, 175, 106, 0.32);
     border-radius: 3px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(212, 175, 106, 0.5);
+    background: rgba(212, 175, 106, 0.6);
   }
 
   .military-grid {

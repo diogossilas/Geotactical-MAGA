@@ -1,18 +1,39 @@
-import React, { useState, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useCallback } from 'react';
 import { TacticalMap } from './components/TacticalMap';
 import { DashboardLayout } from './components/layout/DashboardLayout';
-import { BriefingView } from './components/views/BriefingView';
-import { TargetsCatalogView } from './components/views/TargetsCatalogView';
-import { DossierView } from './components/views/DossierView';
-import { TacticalStudioView } from './components/views/TacticalStudioView';
-import { TelemetryView } from './components/views/TelemetryView';
-import { LegalValidationView } from './components/views/LegalValidationView';
 import { LoadingStageView } from './components/LoadingStageView';
 import { useAssetSelection } from './hooks/useAssetSelection';
 import { useTieredAppData } from './hooks/useTieredAppData';
 import { ActivePage, CountryScope } from './types';
 
+const BriefingView = lazy(() =>
+  import('./components/views/BriefingView').then((m) => ({ default: m.BriefingView }))
+);
+const TargetsCatalogView = lazy(() =>
+  import('./components/views/TargetsCatalogView').then((m) => ({ default: m.TargetsCatalogView }))
+);
+const DossierView = lazy(() =>
+  import('./components/views/DossierView').then((m) => ({ default: m.DossierView }))
+);
+const TacticalStudioView = lazy(() =>
+  import('./components/views/TacticalStudioView').then((m) => ({ default: m.TacticalStudioView }))
+);
+const TelemetryView = lazy(() =>
+  import('./components/views/TelemetryView').then((m) => ({ default: m.TelemetryView }))
+);
+const LegalValidationView = lazy(() =>
+  import('./components/views/LegalValidationView').then((m) => ({ default: m.LegalValidationView }))
+);
+
 const INITIAL_SCOPE: CountryScope = 'BOTH';
+
+function ViewSuspenseFallback() {
+  return (
+    <div className="w-full min-h-[360px] bg-[#050c17]/90 border border-[#d4af6a]/25 rounded-[3px] flex items-center justify-center font-mono text-xs text-[#d4af6a] tracking-widest uppercase">
+      Preparando módulo...
+    </div>
+  );
+}
 
 export default function App() {
   const {
@@ -94,18 +115,7 @@ export default function App() {
           onRetry={() => void retry(activePage, countryScope)}
         />
       ) : (
-        <>
-          {activePage === 'brief' && (
-            <BriefingView
-              allAssets={scopedAssets}
-              countryScope={countryScope}
-              onChangeCountryScope={handleChangeCountryScope}
-              selectedAsset={selectedAsset}
-              onSelectAsset={setSelectedAsset}
-              onNavigatePage={handleNavigatePage}
-            />
-          )}
-
+        <Suspense fallback={<ViewSuspenseFallback />}>
           {activePage === 'map' && (
             <TacticalMap
               assets={filteredAssets.length > 0 ? filteredAssets : scopedAssets}
@@ -122,8 +132,18 @@ export default function App() {
               onSelectAsset={setSelectedAsset}
               focusedCorridorId={focusedCorridorId}
               onClearFocusedCorridor={() => setFocusedCorridorId(null)}
-              onNavigatePage={handleNavigatePage}
               showFooterTray={true}
+            />
+          )}
+
+          {activePage === 'brief' && (
+            <BriefingView
+              allAssets={scopedAssets}
+              countryScope={countryScope}
+              onChangeCountryScope={handleChangeCountryScope}
+              selectedAsset={selectedAsset}
+              onSelectAsset={setSelectedAsset}
+              onNavigatePage={handleNavigatePage}
             />
           )}
 
@@ -135,8 +155,8 @@ export default function App() {
               onFocusCorridorOnMap={handleFocusCorridorOnMap}
               legalItems={legalItems}
               corridors={corridors}
-              statesBRCount={bootstrap?.counts.statesBR ?? 27}
-              statesUSCount={bootstrap?.counts.statesUS ?? 51}
+              statesBRCount={bootstrap?.counts.statesBR ?? brStates?.featureCount ?? 27}
+              statesUSCount={bootstrap?.counts.statesUS ?? usStates?.featureCount ?? 51}
             />
           )}
 
@@ -184,7 +204,7 @@ export default function App() {
               onNavigatePage={handleNavigatePage}
             />
           )}
-        </>
+        </Suspense>
       )}
     </DashboardLayout>
   );

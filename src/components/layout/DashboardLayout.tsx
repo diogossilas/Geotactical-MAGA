@@ -34,7 +34,7 @@ export function DashboardLayout({
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-h-0 z-10 w-full px-2.5 sm:px-4 lg:px-6 pt-3 pb-5">
+      <main className="flex-1 flex flex-col min-h-0 z-10 w-full px-2 sm:px-4 lg:px-5 pt-2 pb-3">
         {children}
       </main>
     </div>

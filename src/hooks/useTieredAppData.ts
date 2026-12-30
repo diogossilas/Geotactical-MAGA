@@ -88,118 +88,101 @@ export function useTieredAppData(initialScope: CountryScope): UseTieredAppDataRe
     const seq = ++reqSeqRef.current;
     const isStale = () => seq !== reqSeqRef.current;
 
+    const needsBootstrap = page === 'legal';
     const needsWorld = page === 'map';
     const needsBR = page === 'map' && (scope === 'BR' || scope === 'BOTH');
     const needsUS = page === 'map' && (scope === 'US' || scope === 'BOTH');
     const needsSaRivers = page === 'map' && (scope === 'BR' || scope === 'BOTH');
     const needsNaRivers = page === 'map' && (scope === 'US' || scope === 'BOTH');
     const needsCorridors = page === 'map' || page === 'legal';
-    const needsAssets = page === 'brief' || page === 'map' || page === 'telemetry' || page === 'targets' || page === 'details' || page === 'studio';
+    const needsAssets =
+      page === 'brief' ||
+      page === 'map' ||
+      page === 'telemetry' ||
+      page === 'targets' ||
+      page === 'details' ||
+      page === 'studio';
     const needsLegal = page === 'legal';
 
-    const totalSteps =
-      1 +
-      (needsWorld || needsBR || needsUS || needsSaRivers || needsNaRivers ? 1 : 0) +
-      (needsCorridors ? 1 : 0) +
-      (needsAssets ? 1 : 0) +
-      (needsLegal ? 1 : 0);
+    const requiredUrls = [
+      needsBootstrap ? getBootstrapUrl(scope) : null,
+      needsWorld ? getWorldGeoUrl() : null,
+      needsBR ? getStatesGeoUrl('br') : null,
+      needsUS ? getStatesGeoUrl('us') : null,
+      needsSaRivers ? getRiversSaUrl() : null,
+      needsNaRivers ? getRiversNaUrl() : null,
+      needsCorridors ? getCorridorsUrl(scope) : null,
+      needsAssets ? getAssetsUrl(scope, 'ALL') : null,
+      needsLegal ? getLegalUrl(scope) : null
+    ].filter((u): u is string => u !== null);
 
-    const allAlreadyCached =
-      isCached(getBootstrapUrl(scope)) &&
-      (!needsWorld || isCached(getWorldGeoUrl())) &&
-      (!needsBR || isCached(getStatesGeoUrl('br'))) &&
-      (!needsUS || isCached(getStatesGeoUrl('us'))) &&
-      (!needsSaRivers || isCached(getRiversSaUrl())) &&
-      (!needsNaRivers || isCached(getRiversNaUrl())) &&
-      (!needsCorridors || isCached(getCorridorsUrl(scope))) &&
-      (!needsAssets || isCached(getAssetsUrl(scope, 'ALL'))) &&
-      (!needsLegal || isCached(getLegalUrl(scope)));
+    const allAlreadyCached = requiredUrls.every((u) => isCached(u));
+    const totalTasks = Math.max(1, requiredUrls.length);
+    let completedTasks = 0;
 
-    let stepDone = 0;
-    const report = (stageLabel: string, forceStep?: number) => {
+    const markProgress = (label: string) => {
+      completedTasks += 1;
       if (isStale() || allAlreadyCached) return;
-      const current = Math.min(totalSteps, forceStep ?? stepDone + 1);
-      const percent = Math.round((current / Math.max(1, totalSteps)) * 100);
+      const percent = Math.round((completedTasks / totalTasks) * 100);
       setLoadingStage({
         active: true,
         title: PAGE_LABELS[page],
-        stageLabel,
-        stepCurrent: current,
-        stepTotal: totalSteps,
+        stageLabel: label,
+        stepCurrent: Math.min(totalTasks, completedTasks),
+        stepTotal: totalTasks,
         percent
       });
     };
 
+    const track = <T,>(promise: Promise<T>, label: string): Promise<T> =>
+      promise.then((res) => {
+        markProgress(label);
+        return res;
+      });
+
     setError(null);
     if (!allAlreadyCached) {
-      report('Conectando ao servidor e preparando dados...', 1);
+      setLoadingStage({
+        active: true,
+        title: PAGE_LABELS[page],
+        stageLabel: 'Sincronizando camadas, fronteiras e corredores em paralelo...',
+        stepCurrent: 1,
+        stepTotal: totalTasks,
+        percent: 15
+      });
     }
 
     try {
-      // Tier 1: Resumo inicial / KPIs
-      const boot = await fetchBootstrap(scope);
-      if (isStale()) return false;
-      setBootstrap(boot);
-      stepDone += 1;
-
-      // Tier 2: Base mundial 50m + Estados separados (BR / US) + Rios reais Natural Earth 10m (SA & NA)
-      if (needsWorld || needsBR || needsUS || needsSaRivers || needsNaRivers) {
-        const stateMsg =
-          needsBR && needsUS
-            ? 'Carregando base 50m, 27 UFs BR, 50+DC EUA e rios reais das Américas (NE 10m)...'
-            : needsBR
-            ? 'Carregando base 50m, 27 UFs do Brasil e rios reais (NE 10m)...'
-            : 'Carregando base 50m, 50+DC estados dos EUA e rios/lagos reais (NE 10m)...';
-        report(stateMsg);
-
-        const [wData, brData, usData, saRivData, naRivData] = await Promise.all([
-          needsWorld ? fetchWorldGeo() : Promise.resolve(null),
-          needsBR ? fetchStatesGeo('br') : Promise.resolve(null),
-          needsUS ? fetchStatesGeo('us') : Promise.resolve(null),
-          needsSaRivers ? fetchSouthAmericaRivers() : Promise.resolve(null),
-          needsNaRivers ? fetchNorthAmericaRivers() : Promise.resolve(null)
+      const [boot, wData, brData, usData, saRivData, naRivData, corrData, assetsData, legalData] =
+        await Promise.all([
+          needsBootstrap ? track(fetchBootstrap(scope), 'Sumário federativo carregado') : Promise.resolve(null),
+          needsWorld ? track(fetchWorldGeo(), 'Base mundial 50m carregada') : Promise.resolve(null),
+          needsBR ? track(fetchStatesGeo('br'), '27 UFs do Brasil carregadas') : Promise.resolve(null),
+          needsUS ? track(fetchStatesGeo('us'), '50 estados + DC carregados') : Promise.resolve(null),
+          needsSaRivers ? track(fetchSouthAmericaRivers(), 'Rios da América do Sul prontos') : Promise.resolve(null),
+          needsNaRivers ? track(fetchNorthAmericaRivers(), 'Rios da América do Norte prontos') : Promise.resolve(null),
+          needsCorridors ? track(fetchCorridors(scope), 'Ferrovias e hidrovias prontas') : Promise.resolve(null),
+          needsAssets ? track(fetchAssets(scope, 'ALL'), 'Ativos estratégicos prontos') : Promise.resolve(null),
+          needsLegal ? track(fetchLegal(scope), 'Marco legal carregado') : Promise.resolve(null)
         ]);
-        if (isStale()) return false;
-        if (wData) setWorldGeo(wData);
-        if (brData) setBrStates(brData);
-        if (usData) setUsStates(usData);
-        if (saRivData) setSaRivers(saRivData);
-        if (naRivData) setNaRivers(naRivData);
-        stepDone += 1;
-      }
 
-      // Tier 3a: Corredores multimodais e rotas marítimas
-      if (needsCorridors) {
-        report('Carregando ferrovias, hidrovias e rotas marítimas...');
-        const corrData = await fetchCorridors(scope);
-        if (isStale()) return false;
+      if (isStale()) return false;
+
+      if (boot) setBootstrap(boot);
+      if (wData) setWorldGeo(wData);
+      if (brData) setBrStates(brData);
+      if (usData) setUsStates(usData);
+      if (saRivData) setSaRivers(saRivData);
+      if (naRivData) setNaRivers(naRivData);
+      if (corrData) {
         setCorridors(corrData.corridors);
         setNodes(corrData.nodes);
-        stepDone += 1;
       }
+      if (assetsData) setAssets(assetsData.assets);
+      if (legalData) setLegalItems(legalData.items);
 
-      // Tier 3b: Ativos estratégicos (minerais, água, soberania)
-      if (needsAssets) {
-        report('Carregando ativos de mineração, recursos hídricos e soberania...');
-        const assetsData = await fetchAssets(scope, 'ALL');
-        if (isStale()) return false;
-        setAssets(assetsData.assets);
-        stepDone += 1;
-      }
-
-      // Tier 4: Marco legal, agências e pesquisas acadêmicas
-      if (needsLegal) {
-        report('Carregando leis federais, órgãos oficiais e pesquisas acadêmicas...');
-        const legalData = await fetchLegal(scope);
-        if (isStale()) return false;
-        setLegalItems(legalData.items);
-        stepDone += 1;
-      }
-
-      if (!isStale()) {
-        setReadyPages((prev) => ({ ...prev, [page]: true }));
-        setLoadingStage(null);
-      }
+      setReadyPages((prev) => ({ ...prev, [page]: true }));
+      setLoadingStage(null);
       return true;
     } catch (err) {
       if (isStale()) return false;

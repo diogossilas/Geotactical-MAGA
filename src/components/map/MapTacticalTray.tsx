@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Asset,
-  ActivePage,
   CountryScope,
   MapInspectionSelection,
   CorridorCategory
@@ -9,13 +8,10 @@ import {
 import { formatCoordinates, formatRange } from '../../utils/formatters';
 import {
   Target,
-  Activity,
   Compass,
   Radio,
-  ChevronRight,
   ChevronDown,
   MapPin,
-  Scale,
   TrainFront,
   Waves,
   Ship,
@@ -49,7 +45,6 @@ interface MapTacticalTrayProps {
   waterAssetsCount: number;
   corridorsCount: number;
   statesCount: number;
-  onNavigatePage?: (page: ActivePage) => void;
   onFocusRegion?: (region: MapFocusRegion) => void;
   className?: string;
 }
@@ -86,7 +81,6 @@ export function MapTacticalTray({
   waterAssetsCount,
   corridorsCount,
   statesCount,
-  onNavigatePage,
   onFocusRegion,
   className
 }: MapTacticalTrayProps) {
@@ -141,15 +135,15 @@ export function MapTacticalTray({
   return (
     <div
       className={clsx(
-        'w-full bg-[#050c17]/95 border border-[#d4af6a]/28 rounded-[3px] p-3.5 sm:p-4 shadow-xl backdrop-blur-md flex flex-col gap-3.5 font-mono text-slate-300',
+        'w-full bg-[#050c17]/95 border border-[#d4af6a]/28 rounded-[3px] p-3.5 shadow-xl backdrop-blur-md flex flex-col gap-3 font-mono text-slate-300',
         className
       )}
     >
       {/* Upper Bar & Grouped Region Selector Dropdown */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-800/80">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="p-1.5 rounded-[3px] bg-[#0a1424] border border-[#d4af6a]/45 text-[#d4af6a] shrink-0">
-            <Radio size={15} />
+            <Radio size={14} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -188,7 +182,7 @@ export function MapTacticalTray({
           {regionMenuOpen && (
             <div
               role="menu"
-              className="absolute right-0 bottom-[calc(100%+8px)] sm:top-[calc(100%+8px)] sm:bottom-auto w-[280px] max-h-[340px] overflow-y-auto custom-scrollbar bg-[#050c17]/98 border border-[#d4af6a]/35 rounded-[3px] shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-xl p-1.5 flex flex-col gap-0.5 z-50"
+              className="absolute right-0 bottom-[calc(100%+8px)] sm:top-[calc(100%+8px)] sm:bottom-auto w-[280px] max-h-[280px] overflow-y-auto custom-scrollbar bg-[#050c17]/98 border border-[#d4af6a]/35 rounded-[3px] shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-xl p-1.5 flex flex-col gap-0.5 z-50"
             >
               <div className="px-2 py-1 text-[9px] uppercase tracking-[0.18em] text-[#d4af6a] font-bold border-b border-slate-800/80 mb-1">
                 Atalhos de Enquadramento
@@ -216,8 +210,8 @@ export function MapTacticalTray({
       </div>
 
       {/* Main Grid: Active Inspection + Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        <div className="lg:col-span-8 bg-[#030811]/90 border border-slate-800/90 rounded-[3px] p-3.5 flex flex-col justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div className="lg:col-span-8 bg-[#030811]/90 border border-slate-800/90 rounded-[3px] p-3 flex flex-col justify-between">
           {activeInspection?.kind === 'STATE' && (
             <div>
               <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
@@ -249,7 +243,7 @@ export function MapTacticalTray({
                 {activeInspection.state.keyResources}
               </p>
 
-              <div className="mt-3 pt-2.5 border-t border-slate-800/70 flex flex-wrap gap-1.5 items-center">
+              <div className="mt-2.5 pt-2 border-t border-slate-800/70 flex flex-wrap gap-1.5 items-center">
                 <span className="text-[10px] text-slate-500 uppercase mr-1">Hubs Ferroviários / Portuários:</span>
                 {activeInspection.state.railHubs.map((h) => (
                   <span
@@ -312,7 +306,7 @@ export function MapTacticalTray({
                 {activeInspection.corridor.description}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2.5 text-[11px]">
                 <div className="p-2 rounded-[3px] bg-slate-900/90 border border-slate-800">
                   <span className="text-[9px] text-slate-500 uppercase block">Extensão Estimada</span>
                   <span className="font-semibold text-cyan-300 tabular-nums">
@@ -333,18 +327,8 @@ export function MapTacticalTray({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-800/80 flex-wrap">
-                <span className="text-[10px] text-slate-400">
-                  Territórios: <span className="text-slate-200">{activeInspection.corridor.statesOrCountries.join(' · ')}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage?.('legal')}
-                  className="px-2.5 py-1 rounded-[3px] bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-amber-800/60 text-[11px] font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Scale size={12} />
-                  <span>Fontes Gov & Pesquisa</span>
-                </button>
+              <div className="mt-2.5 pt-2 border-t border-slate-800/80 text-[10px] text-slate-400">
+                Territórios: <span className="text-slate-200">{activeInspection.corridor.statesOrCountries.join(' · ')}</span>
               </div>
             </div>
           )}
@@ -425,7 +409,7 @@ export function MapTacticalTray({
                   </p>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3 text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5 text-[11px]">
                   <div className="p-1.5 rounded-[3px] bg-slate-900/90 border border-slate-800">
                     <span className="text-[9px] text-slate-500 uppercase block">Coordenadas</span>
                     <span className="font-semibold text-cyan-300 tabular-nums">
@@ -447,41 +431,25 @@ export function MapTacticalTray({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-800/80 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage?.('details')}
-                  className="px-3 py-1.5 rounded-[3px] bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm whitespace-nowrap shrink-0"
-                >
-                  <span>Abrir Dossiê Completo</span>
-                  <ChevronRight size={13} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigatePage?.('telemetry')}
-                  className="px-3 py-1.5 rounded-[3px] bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Activity size={13} className="text-cyan-400" />
-                  <span>Ver Monitoramento</span>
-                </button>
-                {activeInspection.asset.sourceUrl && (
+              {activeInspection.asset.sourceUrl && (
+                <div className="flex items-center gap-2 mt-2.5 pt-2 border-t border-slate-800/80">
                   <a
                     href={activeInspection.asset.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-[3px] bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-amber-800/60 text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+                    className="px-3 py-1 rounded-[3px] bg-slate-900 hover:bg-slate-800 text-amber-300 hover:text-amber-200 border border-amber-800/60 text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                   >
                     <ExternalLink size={12} />
                     <span>Site Oficial Gov</span>
                   </a>
-                )}
-              </div>
+                </div>
+              )}
             </>
           )}
 
           {!activeInspection && (
             <div className="py-4 text-center text-slate-500 text-xs">
-              Clique em um estado do Brasil ou EUA, ferrovia, hidrovia, rota oceânica global ou polo mineral para inspecionar os dados oficiais e pesquisas acadêmicas.
+              Clique em um estado do Brasil ou EUA, ferrovia, hidrovia, rota oceânica global ou polo mineral para inspecionar os dados diretamente aqui.
             </div>
           )}
         </div>
@@ -489,7 +457,7 @@ export function MapTacticalTray({
         {/* Summary Stats */}
         <div className="lg:col-span-4 flex flex-col justify-between gap-2.5">
           <div className="bg-slate-950/70 border border-slate-800/80 rounded-[3px] p-3">
-            <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1.5 mb-2.5">
+            <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1.5 mb-2">
               <MapPin size={12} className="text-emerald-400" />
               Cobertura Ativa ({scopeTitle})
             </div>
@@ -514,30 +482,22 @@ export function MapTacticalTray({
             </div>
           </div>
 
-          <div className="bg-slate-950/70 border border-slate-800/80 rounded-[3px] p-3 text-[11px] flex flex-col gap-2">
+          <div className="bg-slate-950/70 border border-slate-800/80 rounded-[3px] p-3 text-[11px] flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] uppercase font-bold text-slate-400">
-                Fontes Restritas (BR & EUA)
+                Fontes Oficiais (BR &amp; EUA)
               </span>
               <span className="text-[10px] text-amber-300 font-semibold">
                 {totalAssetsCount} pontos ativos
               </span>
             </div>
             <p className="text-[11px] text-slate-300 font-sans leading-relaxed">
-              EUA: USDOT, FRA, STB, USACE, USGS, UNR, Science Adv. · Brasil: ANTT, ANTAQ, DNIT, SGB/CPRM, ANM, ANA, USP, UFMG, UnB e COPPE/UFRJ.
+              EUA: USDOT, FRA, STB, USACE, USGS · Brasil: ANTT, ANTAQ, DNIT, SGB/CPRM, ANM, ANA.
             </p>
-            <button
-              type="button"
-              onClick={() => onNavigatePage?.('legal')}
-              className="w-full py-1.5 rounded-[3px] bg-amber-950/50 hover:bg-amber-900/60 border border-amber-700/60 text-amber-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <Scale size={12} />
-              <span>Abrir Portais Oficiais & Artigos</span>
-              <ChevronRight size={12} />
-            </button>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
